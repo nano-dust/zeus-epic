@@ -26,10 +26,14 @@ aside .grid{grid-template-columns:1fr}aside article{border-radius:2px}
 #runs em{font-style:normal;display:block;color:#e6c791}
 .core small{color:#ffedc7}#side{width:auto}
 @media(max-width:580px){#grades button{padding:6px 10px;font-size:13px}#slots button{border-width:2px}#slots b{font-size:9px}.core{font-size:13px}#runs{font-size:12px}}
+.credit{margin:-7px 0 18px;color:#d8cbb6;font-size:14px}.credit b{color:#ffda91}
+#slots button:disabled{opacity:.43;cursor:default;box-shadow:none}
+#slots button.next{border-color:#fff1ae;box-shadow:0 0 16px #ffcf66;background:#74572c}
+#undo{font-size:13px;padding:8px}#undo:disabled{opacity:.45;cursor:default}
 </style>
-<main><header>ZEUS　 /　 오만의 신　 ·　 v0.3</header><h1>서사시 계산기</h1>
-<section><div class="row"><h2>악장 배치　<small id="count"></small></h2><button id="reset">초기화</button></div>
-<p>능력치와 등급을 고른 뒤 현을 누르세요. 같은 조합을 다시 누르면 지워집니다. 1현은 오른쪽 위에서 시작합니다.</p>
+<main><header>ZEUS　 /　 오만의 신　 ·　 v0.4</header><h1>서사시 계산기</h1><div class="credit">포세1서버 기사길드 <b>댕월</b> 제작</div>
+<section><div class="row"><h2>악장 배치　<small id="count"></small></h2><div><button id="undo">마지막 삭제</button> <button id="reset">초기화</button></div></div>
+<p>오른쪽 위 1현부터 빛나는 현을 순서대로 채우세요. 배치한 현을 누르면 선택한 조합으로 교체됩니다.</p>
 <nav id="choices"></nav><nav id="grades" aria-label="등급"></nav>
 <label id="weapon" hidden>무기 관통의 선율 (공식 표 미확인)<select id="side"><option>투지</option><option>수호</option></select></label>
 <div class="stage"><aside>현 배치 현황<div id="summary"></div></aside><div id="slots"></div><aside>연속 능력치<div id="runs"></div>
@@ -77,16 +81,21 @@ function draw(){
  el('count').textContent=board.filter(x=>x!==null).length+' / 12'
  el('summary').innerHTML=stats.map((s,i)=>{const n=board.filter(x=>x===i).length;return n?'<div>'+s+' <b>×'+n+'</b></div>':''}).join('')||'<p>배치된 현이 없습니다.</p>'
  el('slots').innerHTML='<div class="core"><svg viewBox="0 0 120 120" fill="none" stroke="#e7c585"><circle cx="60" cy="60" r="58" opacity=".3"/><path d="M22 22Q60 30 98 22M40 24V90M50 25V94M60 26V96M70 25V94M80 24V90" stroke-width="1.6"/><path d="M36 16C-14 15 64 46 27 76Q60 127 93 76C56 46 134 15 84 16M27 76Q60 95 93 76" stroke-width="6"/><path d="M60 4L65 12L60 20L55 12Z" fill="#fff1c7"/></svg><small>선택한 조합</small>'+stats[selected]+'<small>'+names[grade]+'</small></div>'
+ const next=board.filter(x=>x!==null).length
+ el('undo').disabled=!next
+ el('undo').onclick=()=>{if(next){board[next-1]=null;grades[next-1]=0;draw()}}
  board.forEach((x,i)=>{
   const b=document.createElement('button')
   const angle=(-61.2+i*19.2)*Math.PI/180
   b.style.left=(50+42*Math.cos(angle))+'%'
   b.style.top=(50+42*Math.sin(angle))+'%'
-  b.title=(i+1)+'현 · '+(x===null?'비어 있음':names[grades[i]]+' '+stats[x])
+  b.disabled=i>next
+  if(i===next)b.className='next'
+  b.title=(i+1)+'현 · '+(x===null?(i===next?'배치 가능':'앞 현부터 배치하세요'):names[grades[i]]+' '+stats[x])
   b.setAttribute('aria-label',b.title)
   if(x!==null){b.className='filled';b.style.setProperty('--tone',tones[grades[i]])}
   b.innerHTML='<b>'+(i+1)+'현</b>'+('무시 스증 방관 명중 치명 극대 막관 무증 피증 생명 생재 마재 치방 극방 막기 무방 피감 무관'.split(' ')[x]??'＋')
-  b.onclick=()=>{board[i]=x===selected&&grades[i]===grade?null:selected;grades[i]=grade;draw()}
+  b.onclick=()=>{if(i>next)return;board[i]=selected;grades[i]=grade;draw()}
   el('slots').append(b)
  })
  let totals=[[0,0],[0,0]],runs=[]
