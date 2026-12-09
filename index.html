@@ -1,13 +1,29 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>서사시 계산기 · 제우스</title>
 <style>
 *{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#202a40,transparent 560px),#0c1019;color:#f3efea;font:15px/1.6 system-ui;margin:0}main{max-width:860px;margin:auto;padding:36px 16px}header{color:#e5bf80;letter-spacing:3px;font-size:12px}h1{font:700 34px serif;margin:12px 0 26px}section{background:#151c29;border:1px solid #30394a;border-radius:18px;padding:20px;margin-bottom:16px}h2{font-size:18px;margin:0}p,small,footer{color:#adb8ca;font-size:13px}button,select,input{background:#202a3b;color:inherit;border:1px solid #38455a;border-radius:9px;padding:10px;font:inherit;min-width:0}button,select{cursor:pointer}button:hover{border-color:#edcc98}button.active{color:#111827;background:#edcc98}#slots,.grid{display:grid;gap:7px;grid-template-columns:repeat(6,1fr);margin:16px 0}#slots button{padding:7px 0;font-size:13px;overflow-wrap:anywhere}#slots b{display:block;font-size:11px;opacity:.7;margin-bottom:6px}.grid{grid-template-columns:repeat(2,1fr)}.a,.d{background:#392a27;color:#ffb78e;border-color:#805039}.d{background:#192f46;color:#96ceff;border-color:#32618c}article{padding:14px;border-radius:10px}strong{display:block;font-size:23px}nav{display:flex;gap:6px;flex-wrap:wrap}nav button{font-size:13px;padding:8px 11px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}select,input{width:100%;margin-top:4px}label{font-size:13px;color:#cbd6e5}a,output{color:#edcc98}output{font-size:28px;font-weight:bold}#runs{font-size:13px;color:#c3cddd}footer{padding:6px} @media(max-width:580px){section{padding:14px}#slots{grid-template-columns:repeat(4,1fr)}strong{font-size:19px}article{padding:10px}#slots button{font-size:12px}}
+
+body{background:radial-gradient(ellipse at 48% 35%,#586783,#222d44 40%,#0b101b 76%);background-attachment:fixed}
+main{max-width:1200px}h1,h2,header{color:#f6deb0}section{background:#101521dc;border-color:#85735377;border-radius:4px}section:first-of-type{background:linear-gradient(110deg,#0e1421e6,transparent 55%,#0a0c13bd)}
+.stage{display:grid;grid-template-columns:1fr 2.2fr 1.15fr;align-items:center;gap:12px}
+aside{background:#100f14bc;padding:16px;border-block:1px solid #b59862;color:#ecd19f}
+aside .grid{grid-template-columns:1fr}aside article{border-radius:2px}
+#slots{display:block;position:relative;aspect-ratio:1;margin:0;border-radius:50%;background:radial-gradient(circle,#778eb54d 30%,#cbdfff29 51%,transparent 60%),repeating-conic-gradient(#b5ccfb12 0deg 1deg,transparent 1deg 6deg);container-type:inline-size}
+#slots:before{content:'';position:absolute;inset:8%;border-radius:50%;border:3px double #d9b777;box-shadow:0 0 20px #afccff44,inset 0 0 25px #c5e1ff33;mask:conic-gradient(from 28deg,black 213deg,transparent 214deg)}
+#slots button{position:absolute;transform:translate(-50%,-50%);width:13%;aspect-ratio:1;border-radius:50%;border:3px double #efcf8c;box-shadow:0 3px 8px #080a12,inset 0 0 9px #0009;padding:0;line-height:1.15;font-size:clamp(10px,2.55cqw,15px);color:#fff2cf}
+#slots button:hover{box-shadow:0 0 16px #ffd689}#slots b{margin:0;font-size:10px}
+#slots button.a{background:#763f28}#slots button.d{background:#254e82}
+.core{position:absolute;inset:21%;display:grid;place-content:center;justify-items:center;color:#f4d69d;text-shadow:0 2px 5px #000;font-size:clamp(14px,4cqw,23px)}
+.core svg{width:28cqw;filter:drop-shadow(0 4px 6px #101623)}
+#summary div{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff18;padding:5px 0;color:#e1e6f4;font-size:13px}
+#choices{justify-content:center;margin:16px auto}button{border-radius:3px}#reset{background:linear-gradient(#926e38,#513d23);border-color:#d4b473}
+@media(max-width:850px){.stage{grid-template-columns:1fr 1fr;align-items:start}.stage #slots{grid-column:1/-1;grid-row:1;width:min(100%,470px);justify-self:center}aside{padding:9px;height:100%}aside article{padding:6px;font-size:12px}aside strong{font-size:16px}main{padding:16px 9px}h1{margin-bottom:12px}#choices{gap:4px}#choices button{padding:6px;font-size:12px}}
 </style>
-<main><header>ZEUS　 /　 오만의 신　 ·　 v0.1</header><h1>서사시 계산기</h1>
+<main><header>ZEUS　 /　 오만의 신　 ·　 v0.2</header><h1>서사시 계산기</h1>
 <section><div class="row"><h2>악장 배치　<small id="count"></small></h2><button id="reset">초기화</button></div>
-<p>능력치를 고른 뒤 원하는 현을 눌러 배치하세요. 같은 값을 다시 누르면 비워집니다.</p>
-<nav id="choices"></nav><div id="slots"></div><div id="runs"></div>
+<p>아래에서 능력치를 고른 뒤 원하는 현을 눌러 배치하세요. 같은 값을 다시 누르면 비워집니다.</p>
+<div class="stage"><aside>현 배치 현황<div id="summary"></div></aside><div id="slots"></div><aside>연속 능력치<div id="runs"></div>
 <div class="grid"><article class="a">투지의 선율<strong id="attack"></strong><span id="amp"></span></article><article class="d">수호의 선율<strong id="defense"></strong><span id="resist"></span></article></div>
-<small>동일 능력치가 이어진 구간마다 최장 길이의 보너스를 한 번씩 더합니다. 빈 현은 연속을 끊습니다. 기본 능력치는 제외합니다.</small></section>
+</aside></div><nav id="choices"></nav><small>동일 능력치가 이어진 구간마다 최장 길이의 보너스를 한 번씩 더합니다. 빈 현은 연속을 끊습니다. 기본 능력치는 제외합니다.</small></section>
 <section><h2>이음표 등급 확률</h2><div class="grid"><label>이음표<select id="note"></select></label><label>목표 등급<select id="goal"></select></label></div>
 <div class="row"><label>사용 횟수<input type="number" id="tries" min="1" max="100000" value="10"></label><label style="flex:1;white-space:nowrap"><input type="checkbox" style="width:auto" id="up" checked> 선택 시 3% 승급</label></div>
 <p>목표 등급 이상을 한 번이라도 얻을 확률</p><output id="chance"></output><div id="single"></div><p>매회 같은 이음표로 나온 카드 1장을 선택하며 각 시행은 독립이라고 가정합니다.</p></section>
@@ -27,11 +43,17 @@ stats.forEach((s,i)=>{
 function draw(){
  Array.from(el('choices').children).forEach((b,i)=>b.className=selected===i?'active':color(i))
  el('count').textContent=board.filter(x=>x!==null).length+' / 12'
- el('slots').replaceChildren()
+ el('summary').innerHTML=stats.map((s,i)=>{const n=board.filter(x=>x===i).length;return n?'<div>'+s+' <b>×'+n+'</b></div>':''}).join('')||'<p>배치된 현이 없습니다.</p>'
+ el('slots').innerHTML='<div class="core"><svg viewBox="0 0 120 120" fill="none" stroke="#e7c585"><circle cx="60" cy="60" r="58" opacity=".3"/><path d="M22 22Q60 30 98 22M40 24V90M50 25V94M60 26V96M70 25V94M80 24V90" stroke-width="1.6"/><path d="M36 16C-14 15 64 46 27 76Q60 127 93 76C56 46 134 15 84 16M27 76Q60 95 93 76" stroke-width="6"/><path d="M60 4L65 12L60 20L55 12Z" fill="#fff1c7"/></svg><small>선택한 능력치</small>'+stats[selected]+'</div>'
  board.forEach((x,i)=>{
   const b=document.createElement('button')
+  const angle=(150-i*19.2)*Math.PI/180
+  b.style.left=(50+42*Math.cos(angle))+'%'
+  b.style.top=(50+42*Math.sin(angle))+'%'
+  b.title=(i+1)+'현 · '+(stats[x]??'비어 있음')
+  b.setAttribute('aria-label',b.title)
   b.className=color(x)
-  b.innerHTML='<b>'+(i+1)+'현</b>'+(stats[x]??'＋')
+  b.innerHTML='<b>'+(i+1)+'현</b>'+('무시 스증 방관 명중 치명 극대 막관 무증 피증 생명 생재 마재 치방 극방 막기 무방 피감'.split(' ')[x]??'＋')
   b.onclick=()=>{board[i]=x===selected?null:selected;draw()}
   el('slots').append(b)
  })
