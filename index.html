@@ -1,0 +1,70 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>서사시 계산기 · 제우스</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#202a40,transparent 560px),#0c1019;color:#f3efea;font:15px/1.6 system-ui;margin:0}main{max-width:860px;margin:auto;padding:36px 16px}header{color:#e5bf80;letter-spacing:3px;font-size:12px}h1{font:700 34px serif;margin:12px 0 26px}section{background:#151c29;border:1px solid #30394a;border-radius:18px;padding:20px;margin-bottom:16px}h2{font-size:18px;margin:0}p,small,footer{color:#adb8ca;font-size:13px}button,select,input{background:#202a3b;color:inherit;border:1px solid #38455a;border-radius:9px;padding:10px;font:inherit;min-width:0}button,select{cursor:pointer}button:hover{border-color:#edcc98}button.active{color:#111827;background:#edcc98}#slots,.grid{display:grid;gap:7px;grid-template-columns:repeat(6,1fr);margin:16px 0}#slots button{padding:7px 0;font-size:13px;overflow-wrap:anywhere}#slots b{display:block;font-size:11px;opacity:.7;margin-bottom:6px}.grid{grid-template-columns:repeat(2,1fr)}.a,.d{background:#392a27;color:#ffb78e;border-color:#805039}.d{background:#192f46;color:#96ceff;border-color:#32618c}article{padding:14px;border-radius:10px}strong{display:block;font-size:23px}nav{display:flex;gap:6px;flex-wrap:wrap}nav button{font-size:13px;padding:8px 11px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}select,input{width:100%;margin-top:4px}label{font-size:13px;color:#cbd6e5}a,output{color:#edcc98}output{font-size:28px;font-weight:bold}#runs{font-size:13px;color:#c3cddd}footer{padding:6px} @media(max-width:580px){section{padding:14px}#slots{grid-template-columns:repeat(4,1fr)}strong{font-size:19px}article{padding:10px}#slots button{font-size:12px}}
+</style>
+<main><header>ZEUS　 /　 오만의 신　 ·　 v0.1</header><h1>서사시 계산기</h1>
+<section><div class="row"><h2>악장 배치　<small id="count"></small></h2><button id="reset">초기화</button></div>
+<p>능력치를 고른 뒤 원하는 현을 눌러 배치하세요. 같은 값을 다시 누르면 비워집니다.</p>
+<nav id="choices"></nav><div id="slots"></div><div id="runs"></div>
+<div class="grid"><article class="a">투지의 선율<strong id="attack"></strong><span id="amp"></span></article><article class="d">수호의 선율<strong id="defense"></strong><span id="resist"></span></article></div>
+<small>동일 능력치가 이어진 구간마다 최장 길이의 보너스를 한 번씩 더합니다. 빈 현은 연속을 끊습니다. 기본 능력치는 제외합니다.</small></section>
+<section><h2>이음표 등급 확률</h2><div class="grid"><label>이음표<select id="note"></select></label><label>목표 등급<select id="goal"></select></label></div>
+<div class="row"><label>사용 횟수<input type="number" id="tries" min="1" max="100000" value="10"></label><label style="flex:1;white-space:nowrap"><input type="checkbox" style="width:auto" id="up" checked> 선택 시 3% 승급</label></div>
+<p>목표 등급 이상을 한 번이라도 얻을 확률</p><output id="chance"></output><div id="single"></div><p>매회 같은 이음표로 나온 카드 1장을 선택하며 각 시행은 독립이라고 가정합니다.</p></section>
+<footer>비공식 계산기 · 2026.12.09 기준　<a href="https://zeus.com2us.com/p/d1d93643-a376-41bb-a400-c56cd43abc14">연속 보너스 공지</a>　<a href="https://hpmp.gg/zeus/prob/growth13">등급 확률표</a></footer></main>
+<script>
+const el=id=>document.getElementById(id)
+const stats='감소 무시율,스킬 피해 증폭,방어력 관통,명중,치명,극대화,막기 관통,무기 증폭,피해 증가,최대 생명력,생명력 재생,마나 재생,치명 방어,극대화 방어,막기,무기 증폭 방어,피해 감소'.split(',')
+let selected=3
+const board=Array(12).fill(null)
+const color=i=>i===null?'':i<9?'a':'d'
+stats.forEach((s,i)=>{
+ const b=document.createElement('button')
+ b.textContent=s
+ b.onclick=()=>{selected=i;draw()}
+ el('choices').append(b)
+})
+function draw(){
+ Array.from(el('choices').children).forEach((b,i)=>b.className=selected===i?'active':color(i))
+ el('count').textContent=board.filter(x=>x!==null).length+' / 12'
+ el('slots').replaceChildren()
+ board.forEach((x,i)=>{
+  const b=document.createElement('button')
+  b.className=color(x)
+  b.innerHTML='<b>'+(i+1)+'현</b>'+(stats[x]??'＋')
+  b.onclick=()=>{board[i]=x===selected?null:selected;draw()}
+  el('slots').append(b)
+ })
+ let totals=[[0,0],[0,0]],runs=[]
+ for(let i=0,j;i<12;i=j){
+  j=i+1
+  while(j<12&&board[j]===board[i])j++
+  const n=j-i
+  if(board[i]===null||n<2)continue
+  const t=totals[board[i]<9?0:1]
+  t[0]+=2*n-3
+  t[1]+=[0,0,0,2,4,6,8,11,14,17,20,25,30][n]
+  runs.push((i+1)+'~'+j+'현 '+stats[board[i]]+' '+n+'연속')
+ }
+ el('runs').textContent=runs.join('　·　')||'같은 능력치를 2개 이상 이어 보세요.'
+ ;['attack','defense'].forEach((id,i)=>{
+  el(id).textContent=['공격력','방어력'][i]+' +'+totals[i][0]
+  el(['amp','resist'][i]).textContent=['피해 증폭','피해 저항'][i]+' +'+(totals[i][1]/10).toFixed(1)+'%'
+ })
+}
+el('reset').onclick=()=>{board.fill(null);draw()}
+draw()
+const rates=[[40,30,20,7,3],[0,50,33.3333,11.6667,5],[0,0,66.6667,23.3333,10],[0,0,0,85,15],[0,0,0,0,100]]
+'방랑 명성 칭송 영광 불후'.split(' ').forEach(s=>el('note').add(new Option(s+'의 이음표')))
+'일반 고급 희귀 영웅 전설'.split(' ').forEach(s=>el('goal').add(new Option(s+' 이상')))
+el('goal').selectedIndex=4
+function calc(){
+ const r=rates[el('note').selectedIndex],g=el('goal').selectedIndex,n=el('tries').valueAsNumber
+ const p=Math.min(1,(r.slice(g).reduce((a,b)=>a+b)+(el('up').checked&&g?r[g-1]*.03:0))/100)
+ const pct=x=>x===1?'100%':x>.9999995?'>99.9999%':(100*x).toFixed(4)+'%'
+ el('chance').textContent=Number.isInteger(n)&&n>=1&&n<=100000?pct(p===1?1:Math.min(1-Number.EPSILON,-Math.expm1(n*Math.log1p(-p)))):'1~100,000 사이 정수 입력'
+ el('single').textContent='1회 성공 확률 '+pct(p)+' · 첫 성공까지 평균 '+(1/p).toFixed(2)+'회'
+}
+document.addEventListener('input',calc)
+calc()
+</script></html>
